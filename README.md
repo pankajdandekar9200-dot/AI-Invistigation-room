@@ -4,14 +4,14 @@ A full-stack fictional investigation game. React and Tailwind provide the invest
 
 ## Requirements
 
-- Node.js 20+
+- Node.js 24+
 - MongoDB (local or hosted)
 - Google Gemini API key
 
 ## Setup
 
 1. Copy `server/.env.example` to `server/.env` and set `MONGODB_URI` and `GEMINI_API_KEY`.
-2. Install dependencies: `npm install`, `npm install --prefix server`, and `npm install --prefix client`.
+2. Install all workspace dependencies from the repository root with `npm install`.
 3. Start MongoDB, then run `npm run dev` from the repository root.
 4. Open `http://localhost:5173`.
 
@@ -23,23 +23,15 @@ The Express server exposes `/api/health`, `/api/cases/generate`, `/api/cases/:ca
 
 ## Vercel deployment
 
-Deploy the existing client and Express server as two Vercel projects from this repository. This keeps the frontend build and API function settings independent.
+The repository is configured as one Vercel project. Vercel installs the npm workspaces from the root lockfile, builds the Vite client into `client/dist`, and routes `/api/*` to the existing Express app through one Node function.
 
-### API project
-
-1. Import the repository into Vercel and set the project root directory to `server`.
-2. Use the detected Express setup (`src/server.js` exports the app). Set the project environment variables for each deployment environment:
-   - `MONGODB_URI`: a private MongoDB Atlas connection string; allow Vercel egress as required by your Atlas network access settings.
+1. Import the GitHub repository into Vercel and keep the project root directory set to the repository root.
+2. Keep the Vite framework preset and the configured build/output settings: `npm run build` and `client/dist`.
+3. Add these environment variables to Vercel for Production and Preview as needed:
+   - `MONGODB_URI`: a private MongoDB Atlas connection string. Configure Atlas network access for Vercel.
    - `GEMINI_API_KEY`: the server-only Google AI key.
    - `GEMINI_MODEL`: optional; defaults to `gemini-3.5-flash-lite`.
-   - `CLIENT_ORIGIN`: the exact production client origin, such as `https://your-client.vercel.app`. Add preview origins as comma-separated exact origins if previews need API access.
-3. Deploy and check `https://your-api-domain/api/health`. It should return `ok: true` and `database: true` after the database has connected.
+   - `CLIENT_ORIGIN`: the exact deployed site origin, such as `https://your-project.vercel.app`. For previews, include the preview origin or origins as comma-separated exact values.
+4. Deploy and check `https://your-project.vercel.app/api/health`. It should return `ok: true`; `database` becomes `true` after MongoDB connects.
 
-### Client project
-
-1. Import the same repository as a second Vercel project and set its root directory to `client`.
-2. Use the Vite defaults: build command `npm run build`, output directory `dist`.
-3. Set `VITE_API_BASE_URL` to the API project origin, with no `/api` suffix (for example, `https://your-api-domain`). This variable is embedded at build time, so redeploy after changing it.
-4. Deploy the client and verify case loading and creation.
-
-For local development, copy `server/.env.example` to `server/.env`. `VITE_API_URL` remains supported for older client deployments; new deployments should use `VITE_API_BASE_URL`. Never put `GEMINI_API_KEY` or MongoDB credentials in a `VITE_` variable.
+`VITE_API_BASE_URL` is optional for the one-project setup because the frontend calls the same-origin `/api`. Set it only when intentionally using a separate API origin. `VITE_API_URL` remains supported for older deployments. Never put `GEMINI_API_KEY` or MongoDB credentials in a `VITE_` variable.

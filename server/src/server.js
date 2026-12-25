@@ -23,8 +23,11 @@ async function connectDatabase() {
     error.code = 'MONGO_UNAVAILABLE';
     throw error;
   }
-  if (!databaseConnection) {
-    databaseConnection = mongoose.connect(process.env.MONGODB_URI).catch(error => {
+  if (!databaseConnection || mongoose.connection.readyState !== 2) {
+    databaseConnection = mongoose.connect(process.env.MONGODB_URI, {
+      serverSelectionTimeoutMS: 10_000,
+      maxPoolSize: 5,
+    }).catch(error => {
       databaseConnection = undefined;
       throw error;
     });
@@ -96,10 +99,18 @@ export function createApp(dependencies = {}) {
  const answerQuestionImpl = dependencies.answerQuestion || answerQuestion;
  const analyseEvidenceImpl = dependencies.analyseEvidence || analyseEvidence;
  const app = express();
+ app.set('trust proxy', 1);
  const owned = async (caseId, sessionId) => { const c = await Case.findById(caseId); if (!c) return [null, null]; const inv = await Investigation.findOne({ caseId, sessionId }); return [c, inv]; };
- const allowedOrigins = (process.env.CLIENT_ORIGIN || (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:5173')).split(',').map(value => value.trim()).filter(Boolean);
+ const normalizeOrigin = value => String(value || '').trim().replace(/\/+$/, '');
+ const vercelOrigins = [
+   process.env.VERCEL_URL && `https://${process.env.VERCEL_URL}`,
+   process.env.VERCEL_BRANCH_URL && `https://${process.env.VERCEL_BRANCH_URL}`,
+   process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`,
+ ];
+ const envOrigins = (process.env.CLIENT_ORIGIN || (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:5173')).split(',');
+ const allowedOrigins = [...new Set([...envOrigins, ...vercelOrigins].map(normalizeOrigin).filter(Boolean))];
  app.use(helmet());
- app.use(cors({ origin(origin, callback) { callback(null, !origin || allowedOrigins.includes(origin)); }, optionsSuccessStatus: 204 }));
+ app.use(cors({ origin(origin, callback) { callback(null, !origin || allowedOrigins.includes(normalizeOrigin(origin))); }, optionsSuccessStatus: 204 }));
  app.use(express.json({ limit: '32kb' }));
  const activeConnectionWrites = new Set();
  const pairKey = (a, b) => [String(a || '').trim(), String(b || '').trim()].sort().join('|');
@@ -116,7 +127,12 @@ export function createApp(dependencies = {}) {
      res.status(429).json({ error: `Too many requests. Please wait ${retryAfter} seconds before trying again.`, code: 'RATE_LIMITED', requestId: req.requestId, retryAfterSeconds: retryAfter });
    }
  }));
- app.get('/api/health', (req,res)=>res.json({ ok: true, database: database.connection.readyState === 1 }));
+ app.get('/api/health', async (req, res) => {
+   if (!dependencies.database && process.env.MONGODB_URI && database.connection.readyState !== 1) {
+     await connectDatabase().catch(() => {});
+   }
+   res.json({ ok: true, database: database.connection.readyState === 1 });
+ });
  if (!dependencies.database) app.use('/api', (req, res, next) => {
    if (req.path === '/health') return next();
    connectDatabase().then(next).catch(error => {

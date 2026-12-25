@@ -3,10 +3,18 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "workspaces": [
+    "client",
+    "server"
+  ],
   "scripts": {
     "dev": "concurrently \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
-    "build": "npm run build --prefix client",
-    "start": "npm start --prefix server"
+    "build": "npm run build --workspace=ai-mystery-room-client",
+    "start": "npm start --workspace=ai-mystery-room-server",
+    "test": "npm test --workspace=ai-mystery-room-server"
   },
   "devDependencies": {
     "concurrently": "^9.2.5"
