@@ -14,25 +14,78 @@ import { generateCase, answerQuestion, analyseEvidence } from './gemini.js';
 const sessionSchema = z.string().min(8).max(100);
 function session(req, res, next) { const parsed = sessionSchema.safeParse(req.header('x-session-id')); if (!parsed.success) return res.status(400).json({ error: 'A valid investigation session is required.' }); req.sessionId = parsed.data; next(); }
 const asyncRoute = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
-let databaseConnection;
-async function connectDatabase() {
-  if (mongoose.connection.readyState === 1) return;
-  if (!process.env.MONGODB_URI) {
+const mongoCache = globalThis.__mysteryRoomMongo ||= { promise: null, uri: null };
+function classifyMongoError(error) {
+  const code = error?.code || error?.cause?.code || null;
+  const msg = String(error?.message || '');
+  if (code === 8000 || /auth(?:entication)? failed|bad auth/i.test(msg)) return 'MONGO_AUTH_FAILED';
+  if (/ENOTFOUND|ECONNREFUSED|querySrv|getaddrinfo/i.test(msg) || code === 'ENOTFOUND' || code === 'ECONNREFUSED') return 'MONGO_DNS_FAILED';
+  if (error?.name === 'MongooseServerSelectionError' || /server selection timed out|whitelist|ip.*not.*allowed/i.test(msg)) return 'MONGO_NETWORK_OR_WHITELIST';
+  if (/TLS|SSL|ERR_SSL/i.test(msg)) return 'MONGO_TLS_FAILED';
+  return 'MONGO_CONNECT_FAILED';
+}
+function redactSecret(text, secret) {
+  const raw = String(text || '');
+  return secret ? raw.split(secret).join('[REDACTED]') : raw;
+}
+function getNormalizedMongoUri() {
+  const raw = typeof process.env.MONGODB_URI === 'string' ? process.env.MONGODB_URI.trim() : '';
+  if (!raw) {
     const error = new Error('MONGODB_URI is not configured.');
     error.statusCode = 503;
     error.code = 'MONGO_UNAVAILABLE';
+    error.diagnostics = { reason: 'MONGO_URI_MISSING' };
     throw error;
   }
-  if (!databaseConnection || mongoose.connection.readyState !== 2) {
-    databaseConnection = mongoose.connect(process.env.MONGODB_URI, {
-      serverSelectionTimeoutMS: 10_000,
-      maxPoolSize: 5,
-    }).catch(error => {
-      databaseConnection = undefined;
-      throw error;
-    });
+  // Detect accidental surrounding quotes pasted into deployment dashboards.
+  if (!/^mongodb(?:\+srv)?:\/\//.test(raw)) {
+    const error = new Error('MONGODB_URI must start with mongodb:// or mongodb+srv://.');
+    error.statusCode = 503;
+    error.code = 'MONGO_UNAVAILABLE';
+    error.diagnostics = { reason: 'MONGO_URI_INVALID' };
+    throw error;
   }
-  await databaseConnection;
+  return raw;
+}
+async function connectDatabase() {
+  const uri = getNormalizedMongoUri();
+  if (mongoose.connection.readyState === 1 && mongoCache.uri === uri) return mongoose.connection;
+  if (mongoose.connection.readyState === 2 && mongoCache.promise && mongoCache.uri === uri) {
+    await mongoCache.promise;
+    return mongoose.connection;
+  }
+  const startedAt = Date.now();
+  mongoCache.uri = uri;
+  mongoCache.promise = mongoose.connect(uri, {
+    serverSelectionTimeoutMS: 15_000,
+    connectTimeoutMS: 15_000,
+    socketTimeoutMS: 45_000,
+    maxPoolSize: 5,
+    minPoolSize: 0,
+    retryWrites: true,
+  }).then(conn => {
+    console.info(JSON.stringify({ level: 'info', event: 'mongodb_connected', durationMs: Date.now() - startedAt, dbName: mongoose.connection.name || null, readyState: mongoose.connection.readyState }));
+    return conn;
+  }).catch(error => {
+    mongoCache.promise = null;
+    const reason = classifyMongoError(error);
+    error.statusCode = 503;
+    error.code = 'MONGO_UNAVAILABLE';
+    error.stage = 'mongo_connect';
+    error.diagnostics = { reason, durationMs: Date.now() - startedAt, readyState: mongoose.connection.readyState };
+    console.error(JSON.stringify({
+      level: 'error',
+      event: 'mongodb_connection_failed',
+      reason,
+      errorName: error.name,
+      errorCode: error.code || error.cause?.code || null,
+      durationMs: Date.now() - startedAt,
+      message: redactSecret(error.message, uri),
+    }));
+    throw error;
+  });
+  await mongoCache.promise;
+  return mongoose.connection;
 }
 const publicCase = c => ({ id: c._id, caseTitle: c.caseTitle, caseDescription: c.caseDescription, category: c.category, difficulty: c.difficulty, status: c.status, location: c.location, incidentDate: c.incidentDate, investigationBackground: c.investigationBackground, createdAt: c.createdAt });
 const publicAccusation = accusation => {
@@ -128,10 +181,16 @@ export function createApp(dependencies = {}) {
    }
  }));
  app.get('/api/health', async (req, res) => {
-   if (!dependencies.database && process.env.MONGODB_URI && database.connection.readyState !== 1) {
-     await connectDatabase().catch(() => {});
+   let reason = null;
+   if (!dependencies.database && database.connection.readyState !== 1) {
+     try {
+       await connectDatabase();
+     } catch (error) {
+       reason = error.diagnostics?.reason || 'MONGO_CONNECT_FAILED';
+     }
    }
-   res.json({ ok: true, database: database.connection.readyState === 1 });
+   const connected = database.connection.readyState === 1;
+   res.json({ ok: true, database: connected, ...(connected || !reason ? {} : { databaseStatus: reason }) });
  });
  if (!dependencies.database) app.use('/api', (req, res, next) => {
    if (req.path === '/health') return next();
