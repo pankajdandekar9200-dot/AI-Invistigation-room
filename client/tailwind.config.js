@@ -1,0 +1,1 @@
+export default { content: ['./index.html', './src/**/*.{js,jsx}'], theme: { extend: { colors: { ink:'#0B0F14', panel:'#121922', card:'#18222D', gold:'#C69B55', steel:'#7D91A8' }, fontFamily: { sans:['Inter','sans-serif'], display:['Cormorant Garamond','serif'] } } }, plugins: [] };

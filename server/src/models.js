@@ -1,0 +1,13 @@
+import mongoose from 'mongoose';
+
+const { Schema } = mongoose;
+const suspectSchema = new Schema({ suspectId: String, name: String, age: Number, occupation: String, profile: String, relationship: String, motive: String, alibi: String, personality: String, suspicionLevel: String, avatar: String }, { _id: false });
+const evidenceSchema = new Schema({ evidenceId: String, title: String, type: String, description: String, content: Schema.Types.Mixed, timestamp: String, relatedSuspects: [String], relevance: String, reliability: String, importance: Boolean }, { _id: false });
+const timelineSchema = new Schema({ timestamp: String, description: String, relatedSuspect: String, supportingEvidenceIds: [String] }, { _id: false });
+const caseSchema = new Schema({ caseTitle: String, caseDescription: String, originalScenario: String, category: String, difficulty: String, status: { type: String, default: 'active' }, location: String, incidentDate: String, investigationBackground: String, publicCaseData: { suspects: [suspectSchema], evidence: [evidenceSchema], timeline: [timelineSchema] }, secretSolution: { culpritId: String, culpritName: String, motive: String, sequence: [String], method: String, innocentExplanations: [String], proofEvidenceIds: [String], contradictions: [String] } }, { timestamps: true });
+caseSchema.index({ createdAt: -1 });
+export const Case = mongoose.model('Case', caseSchema);
+
+const investigationSchema = new Schema({ caseId: { type: Schema.Types.ObjectId, ref: 'Case', required: true, unique: true }, sessionId: { type: String, required: true }, notes: { type: String, default: '' }, linkedEvidence: [{ evidenceId: String, suspectId: String, note: String, createdAt: { type: Date, default: Date.now } }], boardConnections: [{ fromId: String, toId: String, note: String, createdAt: { type: Date, default: Date.now }, updatedAt: Date }], markedEvidence: [String], reviewedEvidence: [String], reviewedTimeline: [Number], interviewedSuspects: [String], suspectConversations: [{ suspectId: String, role: String, content: String, citedEvidence: [String], createdAt: { type: Date, default: Date.now } }], suspectAnalysis: Schema.Types.Mixed, assistantConversation: [{ role: String, content: String, citedEvidence: [String], createdAt: { type: Date, default: Date.now } }], accusation: Schema.Types.Mixed, score: Number, status: { type: String, default: 'investigating' }, revealed: { type: Boolean, default: false } }, { timestamps: true });
+investigationSchema.index({ caseId: 1, sessionId: 1 }, { unique: true });
+export const Investigation = mongoose.model('Investigation', investigationSchema);

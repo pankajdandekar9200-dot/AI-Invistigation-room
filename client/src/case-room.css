@@ -1,0 +1,1008 @@
+/* Case Room — Detective Command Center */
+.cr-root {
+  display: grid;
+  gap: 16px;
+}
+
+.cr-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #c8a463;
+  font: 600 8px 'JetBrains Mono', monospace;
+  letter-spacing: 1.15px;
+}
+
+.cr-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50% !important;
+  background: #c69b55;
+  box-shadow: 0 0 8px #c69b5588;
+}
+
+/* 1. Command Header Banner */
+.cr-brief {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  border: 1px solid #2c3542;
+  background:
+    radial-gradient(ellipse 55% 95% at 12% 0%, #c69b5514 0%, transparent 62%),
+    radial-gradient(ellipse 40% 90% at 100% 100%, #1c2c3d55 0%, transparent 65%),
+    linear-gradient(125deg, #121821 0%, #0d1218 65%, #090d12 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.cr-brief-main {
+  padding: 24px 26px;
+  min-width: 0;
+}
+
+.cr-brief-main h2 {
+  margin: 10px 0 7px;
+  font-size: 28px;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: #f4f1ea;
+}
+
+.cr-brief-main > p {
+  margin: 0;
+  max-width: 68ch;
+  color: #a7b1bc;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.cr-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin-top: 18px;
+  color: #96a2ae;
+  font: 9.5px 'JetBrains Mono', monospace;
+}
+
+.cr-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cr-meta svg { color: #c69b55; }
+
+.cr-status {
+  color: #e0be7f;
+}
+
+.cr-status i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50% !important;
+  background: #c69b55;
+}
+
+.cr-status.is-solved {
+  color: #8fd4ae;
+}
+
+.cr-status.is-solved i {
+  background: #4caf84;
+}
+
+.cr-brief-progress {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 22px;
+  border-left: 1px solid #26303c;
+  background: #080c119e;
+}
+
+.cr-ring {
+  position: relative;
+  width: 82px;
+  height: 82px;
+  flex: none;
+}
+
+.cr-ring svg { transform: rotate(-90deg); }
+.cr-ring-bg { fill: none; stroke: #242f3b; stroke-width: 6; }
+.cr-ring-fg { fill: none; stroke: #c69b55; stroke-width: 6; stroke-linecap: butt; transition: stroke-dashoffset 0.35s ease; }
+.cr-ring.is-solved .cr-ring-fg { stroke: #4caf84; }
+
+.cr-ring-label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.cr-ring-label b {
+  font-size: 20px;
+  color: #f3f0e8;
+  line-height: 1;
+}
+
+.cr-ring-label small { font-size: 11px; color: #c69b55; }
+
+.cr-brief-progress-copy {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  flex: 1;
+}
+
+.cr-brief-progress-copy p {
+  margin: 0;
+  color: #9ba7b3;
+  font: 9px 'JetBrains Mono', monospace;
+  line-height: 1.4;
+}
+
+.cr-brief-progress-copy .gold-button {
+  min-height: 34px;
+  padding: 0 11px;
+  font-size: 8.5px;
+}
+
+/* 4 Progress Metric Cards */
+.cr-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.cr-metric {
+  padding: 14px 16px;
+  border: 1px solid #27313d;
+  background: linear-gradient(155deg, #131922, #0d1218);
+  text-align: left;
+  display: grid;
+  gap: 9px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.cr-metric:hover {
+  border-color: #82693e;
+  background: linear-gradient(155deg, #171f29, #10161e);
+}
+
+.cr-metric-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cr-metric-icon {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid #59472c;
+  background: #c69b5512;
+  color: #d4b06b;
+}
+
+.cr-metric-label {
+  color: #8e9ba8;
+  font: 8px 'JetBrains Mono', monospace;
+  letter-spacing: 0.65px;
+}
+
+.cr-metric-val {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+}
+
+.cr-metric-val b {
+  font-size: 24px;
+  line-height: 1;
+  color: #f3f0e8;
+}
+
+.cr-metric-val small {
+  color: #7c8996;
+  font: 11px 'JetBrains Mono', monospace;
+}
+
+.cr-metric-bar {
+  height: 3px;
+  background: #232d38;
+  overflow: hidden;
+}
+
+.cr-metric-bar i {
+  display: block;
+  height: 100%;
+  background: #c69b55;
+  transition: width 0.3s ease;
+}
+
+/* Next Best Action */
+.cr-next-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+  border: 1px solid #353024;
+  border-left: 3px solid #c69b55;
+  background: linear-gradient(90deg, #c69b5512 0%, #10151c 48%);
+}
+
+.cr-next-copy h3 {
+  margin: 4px 0 2px;
+  color: #f4f1ea;
+  font-size: 14.5px;
+}
+
+.cr-next-copy p {
+  margin: 0;
+  color: #9ea9b4;
+  font-size: 11px;
+}
+
+.cr-next-action .gold-button {
+  flex: none;
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 8.5px;
+}
+
+/* Main Grid */
+.cr-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(290px, 0.78fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.cr-main-col,
+.cr-side-col {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.cr-panel {
+  padding: 18px;
+  border: 1px solid #27313d;
+  background: #10151c;
+  min-width: 0;
+}
+
+.cr-panel-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 13px;
+}
+
+.cr-panel-head h3 {
+  margin: 4px 0 0;
+  font-size: 17px;
+  color: #f2efe8;
+}
+
+.cr-panel-head h3 small {
+  color: #8794a1;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.cr-panel-head .text-action {
+  white-space: nowrap;
+  font-size: 8px;
+}
+
+/* 2. Crime Scene Area */
+.cr-scene-frame {
+  position: relative;
+  min-height: 255px;
+  overflow: hidden;
+  border: 1px solid #333e4b;
+  background: #090d12;
+}
+
+.cr-scene-frame > img {
+  display: block;
+  width: 100%;
+  height: 290px;
+  object-fit: cover;
+  filter: contrast(1.06) brightness(0.86);
+}
+
+.cr-hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 4px 7px;
+  border: 1px solid #e3c17e;
+  background: #120f0ae6;
+  color: #f2d79f;
+  font: 700 8px 'JetBrains Mono', monospace;
+  box-shadow: 0 4px 12px #000b;
+}
+
+.cr-hotspot:hover {
+  background: #c69b55;
+  color: #120f0a;
+}
+
+.cr-scene-fallback {
+  position: relative;
+  min-height: 255px;
+  padding: 18px 20px 68px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background:
+    radial-gradient(ellipse 68% 60% at 50% 42%, #242f3d88 0%, #10161f 62%, #070a0f 100%);
+}
+
+.cr-scene-grid-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(#c69b550b 1px, transparent 1px),
+    linear-gradient(90deg, #c69b550b 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.cr-scene-corners i {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: #c69b5566;
+  pointer-events: none;
+}
+.cr-scene-corners i:nth-child(1) { top: 10px; left: 10px; border-top: 1px solid; border-left: 1px solid; }
+.cr-scene-corners i:nth-child(2) { top: 10px; right: 10px; border-top: 1px solid; border-right: 1px solid; }
+.cr-scene-corners i:nth-child(3) { bottom: 56px; left: 10px; border-bottom: 1px solid; border-left: 1px solid; }
+.cr-scene-corners i:nth-child(4) { bottom: 56px; right: 10px; border-bottom: 1px solid; border-right: 1px solid; }
+
+.cr-scene-meta-top {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  color: #9ba7b3;
+  font: 8px 'JetBrains Mono', monospace;
+  letter-spacing: 0.7px;
+}
+
+.cr-scene-meta-top span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.cr-scene-center {
+  position: relative;
+  max-width: 560px;
+  margin: 18px auto 0;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  color: #c69b55;
+}
+
+.cr-scene-center strong {
+  color: #f3f0e8;
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+
+.cr-scene-center p {
+  margin: 0;
+  color: #b4bec8;
+  font-size: 11px;
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cr-scene-center small {
+  color: #7d8b99;
+  font: 8px 'JetBrains Mono', monospace;
+}
+
+.cr-scene-overlay {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: linear-gradient(180deg, transparent, #070a0fe8 38%, #070a0f);
+  border-top: 1px solid #2b354288;
+}
+
+.cr-scene-overlay > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cr-scene-overlay span {
+  color: #c8a463;
+  font: 7.5px 'JetBrains Mono', monospace;
+  letter-spacing: 0.75px;
+}
+
+.cr-scene-overlay b {
+  color: #f3f0e8;
+  font-size: 12.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cr-scene-btn {
+  flex: none;
+  min-height: 32px;
+  padding: 0 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #8a6e3e;
+  background: #14171c;
+  color: #ecd098;
+  font: 9px 'JetBrains Mono', monospace;
+}
+
+.cr-scene-btn:hover {
+  background: #c69b55;
+  color: #120f0a;
+}
+
+/* Important Discovered Clues */
+.cr-clues-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 15px 0 9px;
+  flex-wrap: wrap;
+}
+
+.cr-clues-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #4f5b67;
+  font-size: 8px;
+}
+
+.cr-clue-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cr-clue {
+  padding: 10px;
+  border: 1px solid #27313d;
+  background: #0b0f14;
+  text-align: left;
+  display: grid;
+  gap: 5px;
+  transition: border-color 0.15s ease;
+}
+
+.cr-clue:hover {
+  border-color: #c69b55;
+}
+
+.cr-clue.is-reviewed {
+  border-left: 2px solid #4caf84;
+}
+
+.cr-clue-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.cr-clue-id {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #d6b67c;
+  font: 700 8px 'JetBrains Mono', monospace;
+}
+
+.cr-clue-top em {
+  font-style: normal;
+  font: 7px 'JetBrains Mono', monospace;
+  color: #7d8b98;
+}
+
+.cr-clue.is-reviewed .cr-clue-top em {
+  color: #7dc79f;
+}
+
+.cr-star { color: #c69b55; }
+
+.cr-clue b {
+  color: #ece8de;
+  font-size: 10.5px;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cr-clue small {
+  color: #7f8d9b;
+  font: 7.5px 'JetBrains Mono', monospace;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 3. Persons of Interest */
+.cr-suspect-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.cr-suspect-card {
+  padding: 12px;
+  border: 1px solid #28323f;
+  background: #0b0f14;
+  display: grid;
+  gap: 9px;
+}
+
+.cr-suspect-card.is-interviewed {
+  border-left: 2px solid #4caf84;
+}
+
+.cr-suspect-head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.cr-portrait {
+  width: 50px;
+  height: 50px;
+  flex: none;
+  border: 1px solid #3f4b59;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: #171e26;
+}
+
+.cr-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: contrast(1.05) saturate(0.82);
+}
+
+.cr-portrait-fallback span {
+  font: 600 16px Georgia, 'Cormorant Garamond', serif;
+  color: #e6c687;
+}
+
+.cr-portrait-fallback.tone-1 { background: #262119; border-color: #6b5839; }
+.cr-portrait-fallback.tone-2 { background: #192421; border-color: #3d5c50; }
+.cr-portrait-fallback.tone-3 { background: #241d26; border-color: #59465e; }
+
+.cr-suspect-info {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 3px;
+}
+
+.cr-suspect-info b {
+  color: #f3f0e8;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cr-suspect-info > span {
+  color: #93a0ad;
+  font-size: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cr-suspect-badges {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.cr-suspect-badges .risk {
+  padding: 2px 5px;
+  font-size: 7px;
+}
+
+.cr-interview-pill {
+  font-style: normal;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 5px;
+  border: 1px solid #303a45;
+  color: #8b97a4;
+  font: 7px 'JetBrains Mono', monospace;
+}
+
+.cr-interview-pill.is-done {
+  border-color: #35604a;
+  color: #8fd4ae;
+  background: #4caf8412;
+}
+
+.cr-suspect-copy {
+  margin: 0;
+  color: #9aa6b2;
+  font-size: 10px;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cr-suspect-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 9px;
+  border: 1px solid #2b3643;
+  background: #121820;
+  color: #dfc084;
+  font: 8.5px 'JetBrains Mono', monospace;
+}
+
+.cr-suspect-cta:hover {
+  border-color: #c69b55;
+  background: #c69b5514;
+}
+
+/* 4. Investigation Chronology */
+.cr-timeline-list {
+  display: grid;
+}
+
+.cr-event {
+  position: relative;
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  gap: 10px;
+  padding-bottom: 13px;
+}
+
+.cr-event:last-child { padding-bottom: 0; }
+
+.cr-event:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 12px;
+  bottom: 0;
+  width: 1px;
+  background: #2c3643;
+}
+
+.cr-event-node {
+  width: 9px;
+  height: 9px;
+  margin-top: 3px;
+  border-radius: 50% !important;
+  border: 1px solid #c69b55;
+  background: #0b0f14;
+  position: relative;
+  z-index: 1;
+}
+
+.cr-event.is-reviewed .cr-event-node {
+  background: #c69b55;
+}
+
+.cr-event-body small {
+  color: #d6b67c;
+  font: 8px 'JetBrains Mono', monospace;
+}
+
+.cr-event-body p {
+  margin: 4px 0 0;
+  color: #c5ced8;
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.cr-event-refs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.cr-event-refs button {
+  padding: 2px 6px;
+  border: 1px solid #4c402b;
+  background: #c69b5510;
+  color: #dfc084;
+  font: 7.5px 'JetBrains Mono', monospace;
+}
+
+.cr-event-refs button:hover {
+  border-color: #c69b55;
+}
+
+/* 5. Live Investigation Activity */
+.cr-activity-list {
+  display: grid;
+  gap: 7px;
+}
+
+.cr-activity-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  width: 100%;
+  padding: 9px;
+  border: 1px solid #232d38;
+  background: #0b0f14;
+  text-align: left;
+  color: inherit;
+}
+
+.cr-activity-row:hover {
+  border-color: #7d663e;
+}
+
+.cr-activity-icon {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid #303a45;
+  background: #141a22;
+  color: #c69b55;
+}
+
+.cr-activity-row.tone-crimson .cr-activity-icon { border-color: #703030; color: #de5a5a; }
+.cr-activity-row.tone-success .cr-activity-icon { border-color: #35604a; color: #7bc79e; }
+.cr-activity-row.tone-steel .cr-activity-icon { border-color: #3c5166; color: #8fb0d1; }
+
+.cr-activity-row > div {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.cr-activity-row b { color: #ece8de; font-size: 10.5px; }
+.cr-activity-row p {
+  margin: 0;
+  color: #9ba7b3;
+  font-size: 9.5px;
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cr-activity-row small { color: #748290; font: 7.5px 'JetBrains Mono', monospace; }
+
+.cr-activity-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 18px 12px;
+  border: 1px dashed #2e3844;
+  text-align: center;
+  color: #8c98a4;
+}
+
+.cr-activity-empty svg { color: #c69b55; opacity: 0.75; }
+.cr-activity-empty p { margin: 0; font-size: 10px; line-height: 1.5; }
+
+.cr-empty-copy {
+  margin: 0;
+  color: #8b97a4;
+  font-size: 10.5px;
+}
+
+/* Analyst Callout */
+.cr-analyst-cta {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 14px;
+  border: 1px solid #59472c;
+  background: linear-gradient(120deg, #c69b5514, #0f141a);
+  color: #d8b572;
+  text-align: left;
+}
+
+.cr-analyst-cta:hover { border-color: #c69b55; }
+.cr-analyst-cta > span { flex: 1; display: grid; gap: 3px; }
+.cr-analyst-cta b { color: #f3f0e8; font-size: 11.5px; }
+.cr-analyst-cta small { color: #9ea8b2; font-size: 9.5px; }
+
+/* Crime Scene Modal */
+.cr-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: #04070be0;
+}
+
+.cr-modal {
+  position: relative;
+  width: min(620px, 100%);
+  max-height: calc(100dvh - 36px);
+  overflow-y: auto;
+  padding: 22px;
+  display: grid;
+  gap: 13px;
+  background: #10151c;
+  border: 1px solid #3c4652;
+}
+
+.cr-modal h2 {
+  margin: 0;
+  padding-right: 28px;
+  font-size: 22px;
+  color: #f3f0e8;
+}
+
+.cr-modal-image {
+  border: 1px solid #303a46;
+  overflow: hidden;
+  max-height: 280px;
+}
+
+.cr-modal-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cr-modal-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid #4e422b;
+  background: #c69b5510;
+  color: #dec28a;
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.cr-modal-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  padding: 10px 0;
+  border-block: 1px solid #26303c;
+  color: #b7c2cd;
+  font: 9px 'JetBrains Mono', monospace;
+}
+
+.cr-modal-meta b { color: #c69b55; }
+
+.cr-modal-copy {
+  margin: 0;
+  color: #c7d0da;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.cr-modal-bg {
+  padding: 11px 12px;
+  border-left: 2px solid #c69b55;
+  background: #0a0e13;
+  display: grid;
+  gap: 5px;
+}
+
+.cr-modal-bg p { margin: 0; color: #b7c2cd; font-size: 11px; line-height: 1.55; }
+
+.cr-modal-clues {
+  display: grid;
+  gap: 7px;
+}
+
+.cr-modal-clues > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cr-modal-clues button {
+  padding: 6px 9px;
+  border: 1px solid #35404d;
+  background: #0b0f14;
+  color: #d6dde4;
+  font-size: 10px;
+}
+
+.cr-modal-clues button b { color: #d6b67c; margin-right: 4px; }
+.cr-modal-clues button:hover { border-color: #c69b55; }
+
+.cr-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.cr-modal-actions .gold-button { min-height: 36px; padding: 0 14px; }
+.cr-ghost-btn {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid #36404d;
+  background: #121820;
+  color: #d2d7dd;
+  font: 10px 'Inter', sans-serif;
+}
+.cr-ghost-btn:hover { border-color: #846a40; color: #f5f1e6; }
+
+/* Responsive */
+@media (max-width: 1120px) {
+  .cr-brief { grid-template-columns: 1fr; }
+  .cr-brief-progress { border-left: 0; border-top: 1px solid #26303c; }
+  .cr-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 780px) {
+  .cr-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cr-clue-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cr-suspect-grid { grid-template-columns: 1fr; }
+  .cr-next-action { flex-direction: column; align-items: stretch; }
+  .cr-next-action .gold-button { width: 100%; }
+}
+
+@media (max-width: 520px) {
+  .cr-brief-main { padding: 18px; }
+  .cr-brief-main h2 { font-size: 22px; }
+  .cr-brief-progress { flex-wrap: wrap; padding: 16px; }
+  .cr-panel { padding: 14px; }
+  .cr-clue-grid { grid-template-columns: 1fr; }
+  .cr-scene-overlay { flex-direction: column; align-items: stretch; }
+  .cr-scene-btn { justify-content: center; }
+  .cr-modal-actions { flex-direction: column-reverse; }
+  .cr-modal-actions button { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cr-ring-fg,
+  .cr-metric,
+  .cr-metric-bar i,
+  .cr-clue {
+    transition: none !important;
+  }
+}
