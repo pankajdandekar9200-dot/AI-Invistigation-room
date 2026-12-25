@@ -47,7 +47,7 @@ function getNormalizedMongoUri() {
   }
   return raw;
 }
-async function connectDatabase() {
+async function connectDatabase(requestId = null) {
   const uri = getNormalizedMongoUri();
   if (mongoose.connection.readyState === 1 && mongoCache.uri === uri) return mongoose.connection;
   if (mongoose.connection.readyState === 2 && mongoCache.promise && mongoCache.uri === uri) {
@@ -64,11 +64,12 @@ async function connectDatabase() {
     minPoolSize: 0,
     retryWrites: true,
   }).then(conn => {
-    console.info(JSON.stringify({ level: 'info', event: 'mongodb_connected', durationMs: Date.now() - startedAt, dbName: mongoose.connection.name || null, readyState: mongoose.connection.readyState }));
+    console.info(JSON.stringify({ level: 'info', event: 'mongodb_connected', requestId, durationMs: Date.now() - startedAt, dbName: mongoose.connection.name || null, readyState: mongoose.connection.readyState }));
     return conn;
   }).catch(error => {
     mongoCache.promise = null;
     const reason = classifyMongoError(error);
+    const underlyingErrorCode = error.code || error.cause?.code || null;
     error.statusCode = 503;
     error.code = 'MONGO_UNAVAILABLE';
     error.stage = 'mongo_connect';
@@ -76,9 +77,10 @@ async function connectDatabase() {
     console.error(JSON.stringify({
       level: 'error',
       event: 'mongodb_connection_failed',
+      requestId,
       reason,
       errorName: error.name,
-      errorCode: error.code || error.cause?.code || null,
+      errorCode: underlyingErrorCode,
       durationMs: Date.now() - startedAt,
       message: redactSecret(error.message, uri),
     }));
@@ -184,7 +186,7 @@ export function createApp(dependencies = {}) {
    let reason = null;
    if (!dependencies.database && database.connection.readyState !== 1) {
      try {
-       await connectDatabase();
+       await connectDatabase(req.requestId);
      } catch (error) {
        reason = error.diagnostics?.reason || 'MONGO_CONNECT_FAILED';
      }
@@ -194,7 +196,7 @@ export function createApp(dependencies = {}) {
  });
  if (!dependencies.database) app.use('/api', (req, res, next) => {
    if (req.path === '/health') return next();
-   connectDatabase().then(next).catch(error => {
+   connectDatabase(req.requestId).then(next).catch(error => {
      error.stage = 'mongo_connect';
      if (!error.statusCode) { error.statusCode = 503; error.code = 'MONGO_UNAVAILABLE'; }
      next(error);

@@ -137,6 +137,27 @@ test('generation validates input and returns only public case material', async t
   assert.equal(JSON.stringify(generated.data).includes('Private case method'), false);
 });
 
+test('Gemini failures are not reported as MongoDB failures', async t => {
+  const request = await startApi(t, {
+    generateCase: async () => {
+      const error = new Error('The AI service is not configured.');
+      error.name = 'GeminiServiceError';
+      error.code = 'GEMINI_NOT_CONFIGURED';
+      error.statusCode = 503;
+      error.stage = 'gemini_generation';
+      throw error;
+    },
+  });
+  const response = await request('/api/cases/generate', {
+    method: 'POST',
+    body: { scenario: 'A missing archive record creates a suspicious gap in the timeline.', category: 'Theft', difficulty: 'Medium', suspectCount: 3, complexity: 'Basic' },
+  });
+  assert.equal(response.status, 503);
+  assert.equal(response.data.error, 'The AI service is not configured.');
+  assert.notEqual(response.data.error, 'The case database is temporarily unavailable. Check the MongoDB connection and try again.');
+  assert.ok(response.data.requestId);
+});
+
 test('evidence review and marker add/remove are idempotent and update saved progress', async t => {
   const request = await startApi(t);
   const firstReview = await request('/api/investigations/case-1/review', { method: 'POST', body: { kind: 'evidence', id: 'E01' } });
